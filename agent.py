@@ -1,16 +1,21 @@
 import google.generativeai as genai
 import os
+from dotenv import load_dotenv
 from prompts import get_system_prompt
 
+load_dotenv()
+
 class GameGeneratorAgent:
-    def __init__(self, api_key=None, model_name="gemini-1.5-flash"):
-        self.api_key = api_key or os.getenv("GOOGLE_API_KEY")
+    def __init__(self):
+        self.api_key = os.getenv("GOOGLE_API_KEY")
+        self.model_name = os.getenv("GEMINI_MODEL", "gemini-1.5-flash")
+        
         if not self.api_key:
-            raise ValueError("API Key is required. Please set GOOGLE_API_KEY environment variable or pass it to the constructor.")
+            raise ValueError("API Key is required. Please set GOOGLE_API_KEY in .env file.")
         
         genai.configure(api_key=self.api_key)
         self.model = genai.GenerativeModel(
-            model_name=model_name,
+            model_name=self.model_name,
             system_instruction=get_system_prompt()
         )
 
