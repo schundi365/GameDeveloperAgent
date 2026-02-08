@@ -3,14 +3,14 @@ import os
 from prompts import get_system_prompt
 
 class GameGeneratorAgent:
-    def __init__(self, api_key=None):
+    def __init__(self, api_key=None, model_name="gemini-1.5-flash"):
         self.api_key = api_key or os.getenv("GOOGLE_API_KEY")
         if not self.api_key:
             raise ValueError("API Key is required. Please set GOOGLE_API_KEY environment variable or pass it to the constructor.")
         
         genai.configure(api_key=self.api_key)
         self.model = genai.GenerativeModel(
-            model_name="gemini-1.5-flash",
+            model_name=model_name,
             system_instruction=get_system_prompt()
         )
 

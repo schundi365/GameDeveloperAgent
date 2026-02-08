@@ -16,6 +16,21 @@ with st.sidebar:
     api_key = st.text_input("Google API Key", type="password", help="Enter your Gemini API Key")
     if api_key:
         os.environ["GOOGLE_API_KEY"] = api_key
+        # Check available models
+        try:
+            import google.generativeai as genai
+            genai.configure(api_key=api_key)
+            models = [m.name for m in genai.list_models() if 'generateContent' in m.supported_generation_methods]
+            # Default to a flash model if available, else first one
+            default_index = 0
+            for i, m in enumerate(models):
+                if "flash" in m:
+                    default_index = i
+                    break
+            selected_model = st.selectbox("Select Model", models, index=default_index)
+        except Exception as e:
+            st.error(f"Error loading models: {e}")
+            selected_model = "gemini-1.5-flash" # Fallback
     
     st.markdown("---")
     st.markdown("**About**")
@@ -51,7 +66,7 @@ if generate_btn:
     else:
         with st.spinner("Generating your game..."):
             try:
-                agent = GameGeneratorAgent(api_key=api_key if api_key else None)
+                agent = GameGeneratorAgent(api_key=api_key if api_key else None, model_name=selected_model)
                 game_html = agent.generate_game(topic, age_group, game_type)
                 st.session_state.generated_game_html = game_html
                 st.success("Game Generated Successfully!")
