@@ -13,9 +13,9 @@ st.set_page_config(
 # Sidebar for Configuration
 with st.sidebar:
     st.header("About")
-    st.markdown("This agent builds educational puzzle games for kids aged 4-13 using Google Gemini.")
+    st.markdown("This agent builds educational puzzle games for kids aged 4-13 using Groq.")
     st.markdown("---")
-    st.markdown("Powered by **Streamlit** & **Google Gemini**.")
+    st.markdown("Powered by **Streamlit** & **Groq**.")
 
 # Main Interface
 st.title("🧩 AI Puzzle Game Builder")
@@ -40,8 +40,8 @@ if "generated_game_html" not in st.session_state:
     st.session_state.generated_game_html = None
 
 if generate_btn:
-    if not os.getenv("GOOGLE_API_KEY"):
-        st.error("API Key not found. Please set GOOGLE_API_KEY in .env file.")
+    if not os.getenv("GROQ_API_KEY"):
+        st.error("API Key not found. Please set GROQ_API_KEY in .env file.")
     elif not topic:
         st.warning("Please enter a topic for the game.")
     else:

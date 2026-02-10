@@ -1,4 +1,4 @@
-import google.generativeai as genai
+
 
 GAME_GENERATION_SYSTEM_PROMPT = """
 You are an expert game developer for children. Your task is to generate a SINGLE-FILE HTML5 compatible game based on the user's request. 

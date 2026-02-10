@@ -1,5 +1,5 @@
-import google.generativeai as genai
 import os
+from groq import Groq
 from dotenv import load_dotenv
 from prompts import get_system_prompt
 
@@ -7,17 +7,13 @@ load_dotenv()
 
 class GameGeneratorAgent:
     def __init__(self):
-        self.api_key = os.getenv("GOOGLE_API_KEY")
-        self.model_name = os.getenv("GEMINI_MODEL", "gemini-1.5-flash")
+        self.api_key = os.getenv("GROQ_API_KEY")
+        self.model_name = os.getenv("GROQ_MODEL", "llama3-70b-8192")
         
         if not self.api_key:
-            raise ValueError("API Key is required. Please set GOOGLE_API_KEY in .env file.")
+            raise ValueError("API Key is required. Please set GROQ_API_KEY in .env file.")
         
-        genai.configure(api_key=self.api_key)
-        self.model = genai.GenerativeModel(
-            model_name=self.model_name,
-            system_instruction=get_system_prompt()
-        )
+        self.client = Groq(api_key=self.api_key)
 
     def generate_game(self, topic, age_group, game_type):
         """
@@ -35,9 +31,23 @@ class GameGeneratorAgent:
         """
         
         try:
-            response = self.model.generate_content(prompt)
+            completion = self.client.chat.completions.create(
+                messages=[
+                    {
+                        "role": "system",
+                        "content": get_system_prompt()
+                    },
+                    {
+                        "role": "user",
+                        "content": prompt
+                    }
+                ],
+                model=self.model_name,
+            )
+            
+            content = completion.choices[0].message.content
             # Basic cleanup if the model still returns markdown
-            content = response.text.replace("```html", "").replace("```", "")
+            content = content.replace("```html", "").replace("```", "")
             return content
         except Exception as e:
             return f"<h1>Error Generating Game</h1><p>{str(e)}</p>"
