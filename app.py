@@ -28,10 +28,17 @@ with col1:
     topic = st.text_input("Game Topic", placeholder="e.g., Space, Dinosaurs, Math")
 
 with col2:
-    age_group = st.selectbox("Age Group", ["4-6", "7-9", "10-13"])
+    age_group = st.selectbox("Age Group", ["4-6 (Kids)", "7-9 (Elementary)", "10-12 (Pre-Teen)", "13-15 (Teen)"])
 
 with col3:
     game_type = st.selectbox("Game Type", ["Memory Match", "Quiz/Trivia", "Platformer", "Puzzle/Logic"])
+    
+    difficulty = st.selectbox("Difficulty", ["Easy", "Medium", "Hard"])
+    
+    if game_type == "Quiz/Trivia":
+        game_length = st.slider("Number of Questions", min_value=3, max_value=20, value=5)
+    else:
+        game_length = st.slider("Game Length/Levels", min_value=1, max_value=10, value=3)
 
 generate_btn = st.button("Generate Game 🚀", type="primary")
 
@@ -48,7 +55,7 @@ if generate_btn:
         with st.spinner("Generating your game..."):
             try:
                 agent = GameGeneratorAgent()
-                game_html = agent.generate_game(topic, age_group, game_type)
+                game_html = agent.generate_game(topic, age_group, game_type, difficulty, game_length)
                 st.session_state.generated_game_html = game_html
                 st.success("Game Generated Successfully!")
             except Exception as e:
