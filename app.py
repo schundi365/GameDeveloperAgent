@@ -1,7 +1,11 @@
 import streamlit as st
 import streamlit.components.v1 as components
 from agent import GameGeneratorAgent
+from publisher import GamePublisher
+from dotenv import load_dotenv
 import os
+
+load_dotenv()
 
 # Set page config
 st.set_page_config(
@@ -58,6 +62,23 @@ if generate_btn:
                 game_html = agent.generate_game(topic, age_group, game_type, difficulty, game_length)
                 st.session_state.generated_game_html = game_html
                 st.success("Game Generated Successfully!")
+                
+                # Auto-Publish Option
+                if os.getenv("NETLIFY_AUTH_TOKEN"):
+                    if st.button("Publish to Web 🌍"):
+                        with st.spinner("Publishing to Netlify..."):
+                            publisher = GamePublisher()
+                            result = publisher.publish_to_netlify(game_html)
+                            
+                            if result['success']:
+                                st.balloons()
+                                st.success(f"Published Successfully! [Click here to play]({result['url']})")
+                                with st.expander("Admin Details"):
+                                    st.json(result)
+                            else:
+                                st.error(f"Publishing Failed: {result['error']}")
+                else:
+                    st.warning("Set NETLIFY_AUTH_TOKEN in .env to enable one-click publishing.")
             except Exception as e:
                 st.error(f"An error occurred: {e}")
 
